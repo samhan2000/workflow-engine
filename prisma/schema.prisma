@@ -1,0 +1,89 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  password  String
+  roles     Role[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Role {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TaskWorflow {
+  id              Int            @id @default(autoincrement())
+  workflowName    String?        @map("workflow_name")
+  taskId          String         @unique
+  taskData        Json           @map("task_data")
+  status          String
+  currentRoles    Json?          @map("current_roles")
+  groupId         String?        @map("group_id")
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  additionalData  Json?          @map("additional_data")
+  createdBy       String?        @map("created_by")
+  updatedBy       String?        @map("updated_by")
+  workflowHistory WorkflowStep[]
+
+  @@map("task_workflow")
+}
+
+model WorkflowStep {
+  id              Int         @id @default(autoincrement())
+  workflowName    String?     @map("workflow_name")
+  sequenceNumber  Int         @default(1) @map("sequence_number")
+  taskId          String      @map("task_id")
+  task            TaskWorflow @relation(fields: [taskId], references: [taskId])
+  taskData        Json?       @map("task_data")
+  status          String
+  action          String
+  performedByRole String      @map("performed_by_role")
+  groupId         String?     @map("group_id")
+  timestamp       DateTime    @default(now())
+  comments        String?
+  additionalData  Json?       @map("additional_data")
+
+  @@map("workflow_step")
+}
+
+model WorkflowDefenitions {
+  workflowId     String   @id @unique @default(uuid()) @map("workflow_id")
+  name           String   @unique
+  version        Int?     @default(0)
+  definition     Json
+  additionalData Json?
+  created_at     DateTime @default(now())
+
+  @@index([workflowId, name])
+  @@map("workflow_defenitions")
+}
+
+model HookDefenitions {
+  hookId        String  @id @unique @default(uuid()) @map("hook_id")
+  name          String  @unique
+  service_name  String?
+  method_name   String?
+  execute_async Boolean @default(false)
+  bubble_result Boolean @default(false)
+
+  @@index([hookId, name])
+  @@map("hook_defenitions")
+}

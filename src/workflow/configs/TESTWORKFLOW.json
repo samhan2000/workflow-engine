@@ -1,0 +1,30 @@
+{
+    "workflowName": "ADD_INVESTOR",
+    "tasks": {
+        "add_investor": {
+            "status": "PENDING",
+            "roles": "[02fc7952-6255-4fab-a3de-6e856a6e2bf7]",
+            "transitions": {
+                "SUBMITTED": "review_investor"
+            }
+        },
+        "review_investor": {
+            "status": "PENDING",
+            "roles": "02fc7952-6255-4fab-a3de-6e856a6e2bf7",
+            "transitions": {
+                "APPROVED": "approve_investor",
+                "REJECTED": "reject_investor"
+            }
+        },
+        "approve_investor": {
+            "status": "COMPLETED",
+            "role": null,
+            "transitions": {}
+        },
+        "reject_investor": {
+            "status": "PENDING",
+            "role": "02fc7952-6255-4fab-a3de-6e856a6e2bf7",
+            "transitions": {}
+        }
+    }
+}
